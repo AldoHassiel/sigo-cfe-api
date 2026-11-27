@@ -1,0 +1,50 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Path
+
+from dependencias import SessionDep
+from modulos.rpes.esquemas import RpeNombre, RpeRespuesta
+from modulos.rpes.servicio import guardar_nombre, normalizar_rpe, obtener_nombre
+from nucleo.respuestas import RespuestaAPI
+
+ruta = APIRouter(
+    prefix="/rpes",
+    tags=["RPE"],
+    responses={
+        422: {"model": RespuestaAPI[None]},
+        500: {"model": RespuestaAPI[None]},
+    },
+)
+
+RespuestaRpe = RespuestaAPI[RpeRespuesta]
+ClaveRpe = Annotated[str, Path(min_length=1, max_length=20)]
+
+
+@ruta.get("/{rpe}", response_model=RespuestaRpe)
+def obtener_rpe(rpe: ClaveRpe, session: SessionDep) -> RespuestaRpe:
+    nombre = obtener_nombre(session, rpe)
+
+    return RespuestaRpe.model_validate(
+        {
+            "exito": True,
+            "mensaje": "RPE consultado correctamente"
+            if nombre
+            else "El RPE aún no tiene un nombre registrado",
+            "datos": {"rpe": normalizar_rpe(rpe), "nombre": nombre},
+        }
+    )
+
+
+@ruta.put("/{rpe}", response_model=RespuestaRpe)
+def actualizar_rpe(
+    rpe: ClaveRpe, datos: RpeNombre, session: SessionDep
+) -> RespuestaRpe:
+    registro = guardar_nombre(session, rpe, datos.nombre)
+
+    return RespuestaRpe.model_validate(
+        {
+            "exito": True,
+            "mensaje": "Nombre del RPE guardado correctamente",
+            "datos": {"rpe": registro.rpe, "nombre": registro.nombre},
+        }
+    )
