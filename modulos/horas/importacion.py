@@ -30,7 +30,6 @@ COLUMNAS_OPCIONALES = {
     "DESCRIPCION": "descripcion",
 }
 
-# Orden de las columnas en el reporte del sistema, para tablas sin encabezado
 COLUMNAS_SIN_ENCABEZADO = 18
 POSICIONES_SIN_ENCABEZADO = {
     "rpe": 0,
@@ -129,7 +128,6 @@ def leer_texto_crudo(texto: str) -> pd.DataFrame:
             "directamente desde el sistema o desde Excel, sin editarla."
         )
 
-    # Solo saltos de línea: un tabulador al inicio es una primera celda vacía
     return leer_csv(texto.lstrip("\r\n"), separador="\t")
 
 
@@ -170,12 +168,6 @@ def normalizar_nombre_columna(valor: object) -> str:
 
 
 def ubicar_columnas(tabla: pd.DataFrame, origen: str) -> tuple[int, dict[str, int]]:
-    """Devuelve la primera fila de datos y la posición de cada campo.
-
-    Si la primera fila es el encabezado, las columnas se toman por nombre.
-    Si no, se acepta sin encabezado solo cuando tiene las columnas del reporte
-    del sistema y la primera fila es un registro válido.
-    """
     if tabla.empty:
         raise ErrorImportacion("No contiene filas.")
 
@@ -360,7 +352,6 @@ def a_fecha(valor: object) -> date:
 
 
 def a_duracion(valor: object) -> timedelta:
-    """Duración desde texto "3:0", time, datetime de Excel o fracción de día."""
     if isinstance(valor, datetime):
         valor = valor.time()
     if isinstance(valor, (int, float)) and not isinstance(valor, bool):

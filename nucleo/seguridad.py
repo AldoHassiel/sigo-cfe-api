@@ -1,40 +1,63 @@
-"""Hash de contraseñas con scrypt (incluido en Python, sin dependencias extra).
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
-Formato guardado: scrypt$n$r$p$sal_hex$hash_hex
-"""
+import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError
+from fastapi import HTTPException, status
 
-import hashlib
-import hmac
-import secrets
+from nucleo.config import config
 
-_N = 2**14
-_R = 8
-_P = 1
-_LONGITUD = 64
+_hasher = PasswordHasher()
 
 
 def generar_hash(contrasena: str) -> str:
-    sal = secrets.token_bytes(16)
-    clave = hashlib.scrypt(
-        contrasena.encode(), salt=sal, n=_N, r=_R, p=_P, dklen=_LONGITUD
-    )
-    return f"scrypt${_N}${_R}${_P}${sal.hex()}${clave.hex()}"
+    return _hasher.hash(contrasena)
 
 
 def verificar_contrasena(contrasena: str, pwd_hash: str) -> bool:
     try:
-        algoritmo, n, r, p, sal, clave = pwd_hash.split("$")
-        if algoritmo != "scrypt":
-            return False
-        calculada = hashlib.scrypt(
-            contrasena.encode(),
-            salt=bytes.fromhex(sal),
-            n=int(n),
-            r=int(r),
-            p=int(p),
-            dklen=len(bytes.fromhex(clave)),
-        )
-    except ValueError:
+        return _hasher.verify(pwd_hash, contrasena)
+    except VerificationError, InvalidHashError:
         return False
 
-    return hmac.compare_digest(calculada.hex(), clave)
+
+def necesita_rehash(pwd_hash: str) -> bool:
+    try:
+        return _hasher.check_needs_rehash(pwd_hash)
+    except InvalidHashError:
+        return True
+
+
+def _error_credenciales(mensaje: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=mensaje,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+def crear_token(usuario_id: int) -> str:
+    ahora = datetime.now(UTC)
+
+    payload = {
+        "sub": str(usuario_id),
+        "iat": ahora,
+        "exp": ahora + timedelta(minutes=config.jwt_minutos_expiracion),
+    }
+
+    return jwt.encode(payload, config.jwt_secreto, algorithm=config.jwt_algoritmo)
+
+
+def decodificar_token(token: str) -> dict[str, Any]:
+    try:
+        return jwt.decode(
+            token,
+            config.jwt_secreto,
+            algorithms=[config.jwt_algoritmo],
+            options={"require": ["exp", "iat", "sub"]},
+        )
+    except jwt.ExpiredSignatureError as error:
+        raise _error_credenciales("La sesión expiró, inicia sesión de nuevo") from error
+    except jwt.InvalidTokenError as error:
+        raise _error_credenciales("Token inválido") from error

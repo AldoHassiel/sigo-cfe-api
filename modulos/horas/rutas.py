@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Query, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, UploadFile
 
 from dependencias import SessionDep
 from modulos.horas.importacion import importar_registros
@@ -8,6 +8,8 @@ from modulos.horas.servicio import (
     consultar_horas_extras,
     remplazar_registros_horas_extras,
 )
+from modulos.monitoreo.modelo import TipoEvento
+from modulos.monitoreo.servicio import registrar_evento
 from nucleo.respuestas import RespuestaAPI
 
 from .esquema import HorasExtrasRespuesta
@@ -50,6 +52,7 @@ def obtener_horas_extras(
 @ruta.post("/importar", response_model=RespuestaHorasExtras)
 def importar_horas_extras(
     session: SessionDep,
+    request: Request,
     archivos: Annotated[
         list[UploadFile] | None,
         File(description="Uno o varios archivos .xlsx, .xls o .csv."),
@@ -64,6 +67,18 @@ def importar_horas_extras(
 
     with session.begin():
         remplazar_registros_horas_extras(session, registros)
+
+    nombres_archivos = [a.filename for a in archivos or []]
+    registrar_evento(
+        TipoEvento.IMPORTACION_HORAS_EXTRAS,
+        f"Importó {len(registros)} registros de horas extras",
+        detalle={
+            "registros": len(registros),
+            "archivos": nombres_archivos,
+            "tablas_pegadas": len(textos or []),
+        },
+        request=request,
+    )
 
     return RespuestaHorasExtras.model_validate(
         {

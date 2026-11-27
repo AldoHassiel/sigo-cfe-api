@@ -1,10 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, UploadFile
+from fastapi import APIRouter, Query, Request, UploadFile
 
 from dependencias import SessionDep
 from modulos.sellos.esquemas import SelloDatos, SelloRespuesta
 from modulos.sellos.servicio import consultar_sellos, remplazar_sellos
+from modulos.monitoreo.modelo import TipoEvento
+from modulos.monitoreo.servicio import registrar_evento
 from nucleo.respuestas import RespuestaAPI
 from nucleo.utils import leer_archivo, validar_datos
 
@@ -36,7 +38,10 @@ async def obtener_sellos(
 
 @ruta.post("/importar", response_model=RespuestaSellos)
 def importar_sellos(
-    archivo: UploadFile, session: SessionDep, dias_aviso: DiasAviso = 7
+    archivo: UploadFile,
+    session: SessionDep,
+    request: Request,
+    dias_aviso: DiasAviso = 7,
 ) -> RespuestaSellos:
     datos = leer_archivo(archivo)
     registros = validar_datos(datos, SelloDatos, "numsello")
@@ -54,5 +59,10 @@ def importar_sellos(
             }
         )
 
-
+    registrar_evento(
+        TipoEvento.IMPORTACION_SELLOS,
+        f"Importó {len(registros)} sellos desde {archivo.filename}",
+        detalle={"archivo": archivo.filename, "registros": len(registros)},
+        request=request,
+    )
     return respuesta

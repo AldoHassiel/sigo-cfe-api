@@ -1,10 +1,12 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query, UploadFile
+from fastapi import APIRouter, Query, Request, UploadFile
 
 from dependencias import SessionDep
 from modulos.medidores.esquemas import MedidorDatos, MedidorRespuesta
 from modulos.medidores.servicio import consultar_medidores, remplazar_medidores
+from modulos.monitoreo.modelo import TipoEvento
+from modulos.monitoreo.servicio import registrar_evento
 from nucleo.respuestas import RespuestaAPI
 from nucleo.utils import leer_archivo, validar_datos
 
@@ -39,7 +41,10 @@ async def obtener_medidores(
 
 @ruta.post("/importar", response_model=RespuestaMedidores)
 def importar_medidores(
-    archivo: UploadFile, session: SessionDep, dias_aviso: DiasAviso = 7
+    archivo: UploadFile,
+    session: SessionDep,
+    request: Request,
+    dias_aviso: DiasAviso = 7,
 ) -> RespuestaMedidores:
     datos = leer_archivo(archivo)
     registros = validar_datos(datos, MedidorDatos, "nummedidor")
@@ -57,4 +62,10 @@ def importar_medidores(
             }
         )
 
+    registrar_evento(
+        TipoEvento.IMPORTACION_MEDIDORES,
+        f"Importó {len(registros)} medidores desde {archivo.filename}",
+        detalle={"archivo": archivo.filename, "registros": len(registros)},
+        request=request,
+    )
     return respuesta

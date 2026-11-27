@@ -6,7 +6,6 @@ from .modelo import RegistroHoraExtra
 
 
 def consultar_horas_extras(session: Session, limite_horas_semanales: float):
-    # Semana de lunes a domingo a la que pertenece cada registro
     semana = func.date_trunc("week", col(RegistroHoraExtra.laborado))
 
     horas_por_semana = (
@@ -19,8 +18,6 @@ def consultar_horas_extras(session: Session, limite_horas_semanales: float):
         .subquery()
     )
 
-    # Semanas del periodo importado; un RPE sin registros en una semana
-    # cuenta esa semana con 0 horas
     total_semanas = select(func.count(func.distinct(semana))).scalar_subquery()
 
     semana_excedida = (
@@ -28,7 +25,6 @@ def consultar_horas_extras(session: Session, limite_horas_semanales: float):
     )
     semanas_excedidas = func.count().filter(semana_excedida)
 
-    # Detalle de cada semana del RPE, para filtrar por semana en el frontend
     detalle_semanas = func.json_agg(
         aggregate_order_by(
             func.json_build_object(

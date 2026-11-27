@@ -22,7 +22,7 @@ DuracionHoras = Annotated[
 
 
 class HorasSemana(SQLModel):
-    semana: date  # Lunes de la semana
+    semana: date
     horas: DuracionHoras
     excede_limite_semanal: bool
 

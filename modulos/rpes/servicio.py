@@ -13,7 +13,6 @@ def obtener_nombre(session: Session, rpe: str) -> str | None:
 
 
 def guardar_nombre(session: Session, rpe: str, nombre: str) -> Rpe:
-    """Crea el RPE con su nombre o, si ya existe, solo actualiza el nombre."""
     clave = normalizar_rpe(rpe)
     registro = session.get(Rpe, clave)
 
