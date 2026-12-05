@@ -16,9 +16,14 @@ class Usuario(SQLModel, table=True):
     correo: str = Field(unique=True, index=True)
     pwd_hash: str
     rol: Rol = Field(default=Rol.SUPERVISOR, index=True)
+    es_admin: bool = False
     activo: bool = True
     debe_cambiar_contrasena: bool = False
     creado_en: datetime = Field(
         default_factory=lambda: datetime.now(UTC),
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
+
+    @property
+    def tiene_permisos_admin(self) -> bool:
+        return self.rol == Rol.ADMIN or self.es_admin

@@ -26,9 +26,20 @@ class UsuarioRespuesta(SQLModel):
     nombre: str
     correo: str
     rol: Rol
+    es_admin: bool
     activo: bool
     debe_cambiar_contrasena: bool
     creado_en: datetime
+
+    @model_validator(mode="after")
+    def admin_por_rol(self) -> Self:
+        if self.rol == Rol.ADMIN:
+            self.es_admin = True
+        return self
+
+
+class CambioAdmin(SQLModel):
+    es_admin: bool
 
 
 class CambioContrasena(SQLModel):

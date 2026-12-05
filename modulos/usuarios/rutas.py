@@ -3,8 +3,12 @@ from fastapi import APIRouter, Request, status
 from dependencias import AdminDep, SessionDep
 from modulos.monitoreo.modelo import TipoEvento
 from modulos.monitoreo.servicio import registrar_evento
-from modulos.usuarios.esquemas import SupervisorCrear, UsuarioRespuesta
-from modulos.usuarios.servicio import consultar_supervisores, crear_usuario
+from modulos.usuarios.esquemas import CambioAdmin, SupervisorCrear, UsuarioRespuesta
+from modulos.usuarios.servicio import (
+    cambiar_admin,
+    consultar_supervisores,
+    crear_usuario,
+)
 from nucleo.respuestas import RespuestaAPI
 
 ruta = APIRouter(
@@ -63,6 +67,58 @@ def registrar_supervisor(
         {
             "exito": True,
             "mensaje": "Supervisor registrado correctamente",
+            "datos": UsuarioRespuesta.model_validate(
+                supervisor, from_attributes=True
+            ),
+        }
+    )
+
+
+@ruta.patch(
+    "/{supervisor_id}/admin",
+    response_model=RespuestaSupervisor,
+    responses={
+        403: {"model": RespuestaAPI[None]},
+        404: {"model": RespuestaAPI[None]},
+        409: {"model": RespuestaAPI[None]},
+    },
+)
+def actualizar_admin(
+    supervisor_id: int,
+    datos: CambioAdmin,
+    session: SessionDep,
+    admin: AdminDep,
+    request: Request,
+) -> RespuestaSupervisor:
+    supervisor = cambiar_admin(session, supervisor_id, datos.es_admin, admin)
+
+    if supervisor.es_admin:
+        tipo = TipoEvento.ADMIN_OTORGADO
+        descripcion = f"Hizo administrador a {supervisor.nombre} ({supervisor.correo})"
+        mensaje = "El supervisor ahora es administrador"
+    else:
+        tipo = TipoEvento.ADMIN_RETIRADO
+        descripcion = (
+            f"Quitó el administrador a {supervisor.nombre} ({supervisor.correo})"
+        )
+        mensaje = "El supervisor ya no es administrador"
+
+    registrar_evento(
+        tipo,
+        descripcion,
+        usuario_id=admin.id,
+        detalle={
+            "supervisor_id": supervisor.id,
+            "nombre": supervisor.nombre,
+            "correo": supervisor.correo,
+        },
+        request=request,
+    )
+
+    return RespuestaSupervisor.model_validate(
+        {
+            "exito": True,
+            "mensaje": mensaje,
             "datos": UsuarioRespuesta.model_validate(
                 supervisor, from_attributes=True
             ),

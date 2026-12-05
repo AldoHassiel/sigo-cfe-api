@@ -1,5 +1,6 @@
 from collections.abc import Sequence
 
+from fastapi import HTTPException, status
 from sqlmodel import Session, col, select
 
 from modulos.usuarios.esquemas import SupervisorCrear
@@ -34,3 +35,27 @@ def crear_usuario(
     session.commit()
     session.refresh(usuario)
     return usuario
+
+
+def cambiar_admin(
+    session: Session, supervisor_id: int, es_admin: bool, solicitante: Usuario
+) -> Usuario:
+    supervisor = session.get(Usuario, supervisor_id)
+
+    if supervisor is None or supervisor.rol != Rol.SUPERVISOR:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="El supervisor no existe",
+        )
+
+    if supervisor.id == solicitante.id and not es_admin:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="No puedes quitarte el administrador a ti mismo",
+        )
+
+    supervisor.es_admin = es_admin
+    session.add(supervisor)
+    session.commit()
+    session.refresh(supervisor)
+    return supervisor

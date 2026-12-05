@@ -5,7 +5,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from modulos.monitoreo.modelo import Nivel, TipoEvento
 from modulos.monitoreo.servicio import registrar_evento
-from modulos.usuarios.modelo import Rol, Usuario
+from modulos.usuarios.modelo import Usuario
 from nucleo.db import Session, obtener_session
 from nucleo.seguridad import decodificar_token
 
@@ -63,7 +63,7 @@ UsuarioActualDep = Annotated[Usuario, Depends(obtener_usuario_actual)]
 
 
 def requerir_admin(request: Request, usuario: UsuarioActualDep) -> Usuario:
-    if usuario.rol != Rol.ADMIN:
+    if not usuario.tiene_permisos_admin:
         registrar_evento(
             TipoEvento.ACCESO_DENEGADO,
             f"Intentó entrar a {request.method} {request.url.path} sin ser admin",
