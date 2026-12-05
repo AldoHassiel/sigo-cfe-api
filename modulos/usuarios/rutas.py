@@ -8,6 +8,7 @@ from modulos.usuarios.servicio import (
     cambiar_admin,
     consultar_supervisores,
     crear_usuario,
+    eliminar_supervisor,
 )
 from nucleo.respuestas import RespuestaAPI
 
@@ -22,6 +23,7 @@ ruta = APIRouter(
 
 RespuestaSupervisores = RespuestaAPI[list[UsuarioRespuesta]]
 RespuestaSupervisor = RespuestaAPI[UsuarioRespuesta]
+RespuestaVacia = RespuestaAPI[None]
 
 
 @ruta.get("/", response_model=RespuestaSupervisores)
@@ -123,4 +125,35 @@ def actualizar_admin(
                 supervisor, from_attributes=True
             ),
         }
+    )
+
+
+@ruta.delete(
+    "/{supervisor_id}",
+    response_model=RespuestaVacia,
+    responses={
+        403: {"model": RespuestaAPI[None]},
+        404: {"model": RespuestaAPI[None]},
+        409: {"model": RespuestaAPI[None]},
+    },
+)
+def borrar_supervisor(
+    supervisor_id: int, session: SessionDep, admin: AdminDep, request: Request
+) -> RespuestaVacia:
+    supervisor = eliminar_supervisor(session, supervisor_id, admin)
+
+    registrar_evento(
+        TipoEvento.SUPERVISOR_ELIMINADO,
+        f"Eliminó al supervisor {supervisor.nombre} ({supervisor.correo})",
+        usuario_id=admin.id,
+        detalle={
+            "supervisor_id": supervisor.id,
+            "nombre": supervisor.nombre,
+            "correo": supervisor.correo,
+        },
+        request=request,
+    )
+
+    return RespuestaVacia(
+        exito=True, mensaje="Supervisor eliminado correctamente", datos=None
     )

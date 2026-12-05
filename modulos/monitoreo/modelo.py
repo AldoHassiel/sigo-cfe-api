@@ -14,6 +14,7 @@ class TipoEvento(StrEnum):
     CORREO_CAMBIADO = "correo_cambiado"
     NOMBRE_CAMBIADO = "nombre_cambiado"
     SUPERVISOR_CREADO = "supervisor_creado"
+    SUPERVISOR_ELIMINADO = "supervisor_eliminado"
     ADMIN_OTORGADO = "admin_otorgado"
     ADMIN_RETIRADO = "admin_retirado"
     IMPORTACION_SELLOS = "importacion_sellos"

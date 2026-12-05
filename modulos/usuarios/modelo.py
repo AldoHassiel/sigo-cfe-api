@@ -23,6 +23,9 @@ class Usuario(SQLModel, table=True):
         default_factory=lambda: datetime.now(UTC),
         sa_column=Column(DateTime(timezone=True), nullable=False),
     )
+    eliminado_en: datetime | None = Field(
+        default=None, sa_column=Column(DateTime(timezone=True), nullable=True)
+    )
 
     @property
     def tiene_permisos_admin(self) -> bool:
