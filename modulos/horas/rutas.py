@@ -65,8 +65,8 @@ def importar_horas_extras(
 ) -> RespuestaHorasExtras:
     registros = importar_registros(archivos or [], textos or [])
 
-    with session.begin():
-        remplazar_registros_horas_extras(session, registros)
+    remplazar_registros_horas_extras(session, registros)
+    session.commit()
 
     nombres_archivos = [a.filename for a in archivos or []]
     registrar_evento(

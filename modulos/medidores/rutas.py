@@ -49,18 +49,17 @@ def importar_medidores(
     datos = leer_archivo(archivo)
     registros = validar_datos(datos, MedidorDatos, "nummedidor")
 
-    with session.begin():
-        remplazar_medidores(session, registros)
+    remplazar_medidores(session, registros)
+    filas = consultar_medidores(session, dias_aviso)
+    session.commit()
 
-        filas = consultar_medidores(session, dias_aviso)
-
-        respuesta = RespuestaMedidores.model_validate(
-            {
-                "exito": True,
-                "mensaje": "Los medidores fueron importados exitosamente",
-                "datos": filas,
-            }
-        )
+    respuesta = RespuestaMedidores.model_validate(
+        {
+            "exito": True,
+            "mensaje": "Los medidores fueron importados exitosamente",
+            "datos": filas,
+        }
+    )
 
     registrar_evento(
         TipoEvento.IMPORTACION_MEDIDORES,

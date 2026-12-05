@@ -46,18 +46,17 @@ def importar_sellos(
     datos = leer_archivo(archivo)
     registros = validar_datos(datos, SelloDatos, "numsello")
 
-    with session.begin():
-        remplazar_sellos(session, registros)
+    remplazar_sellos(session, registros)
+    filas = consultar_sellos(session, dias_aviso)
+    session.commit()
 
-        filas = consultar_sellos(session, dias_aviso)
-
-        respuesta = RespuestaSellos.model_validate(
-            {
-                "exito": True,
-                "mensaje": f"Se importaron {len(registros)} sellos.",
-                "datos": filas,
-            }
-        )
+    respuesta = RespuestaSellos.model_validate(
+        {
+            "exito": True,
+            "mensaje": f"Se importaron {len(registros)} sellos.",
+            "datos": filas,
+        }
+    )
 
     registrar_evento(
         TipoEvento.IMPORTACION_SELLOS,
