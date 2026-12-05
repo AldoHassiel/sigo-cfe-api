@@ -1,6 +1,6 @@
 # SIGO CFE API
 
-API de **SIGO** (Sistema Integral de Gestión Comercial) para CFE. Es el servicio que da soporte a la aplicación web y administra sellos, medidores y horas extras.
+API de SIGO CFE. Da soporte a la aplicación web y administra sellos, medidores y horas extras.
 
 ## Índice
 
