@@ -1,6 +1,6 @@
 # SIGO CFE API
 
-API REST de **SIGO** para CFE, construida con FastAPI y PostgreSQL. Centraliza la gestión de RPE, supervisores, áreas, actividades, medidores, sellos y horas extras, con autenticación por JWT, control de acceso por roles y monitoreo de usuarios.
+API de **SIGO** (Sistema Integral de Gestión Comercial) para CFE. Es el servicio que da soporte a la aplicación web y administra sellos, medidores y horas extras.
 
 ## Índice
 
