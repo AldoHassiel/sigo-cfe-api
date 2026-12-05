@@ -4,12 +4,28 @@ API de SIGO CFE. Da soporte a la aplicación web y administra sellos, medidores 
 
 ## Índice
 
+- [Tecnologías](#tecnologías)
 - [Cómo empezar](#cómo-empezar)
   - [Requisitos](#requisitos)
   - [Instalación](#instalación)
   - [Variables de entorno](#variables-de-entorno)
 - [Cómo ejecutarlo](#cómo-ejecutarlo)
 - [Cómo contribuir](#cómo-contribuir)
+
+## Tecnologías
+
+| Tecnología | Uso |
+| --- | --- |
+| [Python](https://www.python.org/) | Lenguaje de programación |
+| [FastAPI](https://fastapi.tiangolo.com/) | Framework de la API |
+| [SQLModel](https://sqlmodel.tiangolo.com/) | Modelos y acceso a la base de datos |
+| [PostgreSQL](https://www.postgresql.org/) | Base de datos |
+| [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) | Configuración por variables de entorno |
+| [PyJWT](https://pyjwt.readthedocs.io/) | Tokens de autenticación |
+| [Argon2](https://argon2-cffi.readthedocs.io/) | Cifrado de contraseñas |
+| [pandas](https://pandas.pydata.org/) | Importación de archivos de Excel |
+| [uv](https://docs.astral.sh/uv/) | Gestión de dependencias |
+| [Ruff](https://docs.astral.sh/ruff/) | Linter y formateador |
 
 ## Cómo empezar
 
